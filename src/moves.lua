@@ -1,0 +1,77 @@
+-- Short names for boss and mini-boss attacks. A key covers every weapon name that starts with it, the longest key
+-- wins, and "" keeps a move silent: teleports, choosers that pick another attack, and waits.
+return {
+	-- Hecate
+	HecatePolymorph = "Sheep spell", HecateMeteor = "Meteors", HecateLaser = "Laser",
+	HecateRangedTorches = "Torches", HecateRangedTorchesCone = "Fire cone", HecateRangedTorchesRing = "Fire rings",
+	HecateMelee = "Swing", HecateEM_Melee = "Swing", HecateMeleeCombo = "", HecateEM_MeleeCombo = "",
+	HecateSplit = "Copies", HecateEMSplit = "Copies", HecateComboBreakerSplit = "Copies",
+	HecateDarkSideRanged = "Dark shots", HecateDarkSideRing = "Dark ring", HecateWolfHowl = "Howl",
+	-- Scylla and the Sirens
+	ScyllaBelt = "Song", ScyllaWhip = "Whip", ScyllaClamUp = "Clam", ScyllaClamUpBlast = "Clam blast", ScyllaClamUpRush = "Clam rush",
+	ScyllaSpin = "Spin", ScyllaPreviewBolts = "", ScyllaNotes = "Notes", ScyllaHeadbangFinisher = "Finale",
+	SirenDrummerCircle = "Drum blast", SirenDrummerCircleCombo = "", SirenDrummerCircleInverted = "Get close to the drummer",
+	SirenDrummerBeat = "Drum beats", SirenKeytaristShred = "Shred", SirenKeytaristPowerslide = "Slide",
+	SirenKeytaristPowerslideEnd = "", SirenKeytaristPowerslideRetreat = "", SirenKeytaristBounceBalls = "Bouncing shots",
+	-- Cerberus
+	InfestedCerberusForwardBite = "Bite", InfestedCerberusLungeTurn = "Lunge", InfestedCerberusSwipe = "Swipe",
+	InfestedCerberusTurnSlam = "Slam", InfestedCerberusPound = "Pound", InfestedCerberusHyperPound = "Pound", InfestedCerberusPoundCombo = "",
+	InfestedCerberus_C_Breath = "Fire breath", InfestedCerberusFireStream = "Fire breath", InfestedCerberusFireBall = "Fireballs",
+	InfestedCerberusFireBallCombo = "", InfestedCerberusFireStreamLungeCombo = "",
+	InfestedCerberusVacuum = "Pull", InfestedCerberusCircles = "Falling blasts", InfestedCerberusCircleSelector = "",
+	InfestedCerberusHowlSummon = "Summon", InfestedCerberusHowlSummonSelector = "", InfestedCerberusBurrow = "Burrow",
+	InfestedCerberusUnburrowRadialInverted = "", InfestedCerberusUnburrowRadialInvertedCircle = "Get to the middle",
+	InfestedCerberusMiasma = "Geysers", InfestedCerberusBlock = "Block", InfestedCerberusBackSwipe = "Back swipe",
+	-- Chronos
+	ChronosDefense = "Ring of shots", ChronosCultistSpawn = "Summon", ChronosTimeElementalSpawn = "Summon", ChronosEliteSpawn = "Summon",
+	ChronosBannerSummon = "Summon", ChronosWringerSpawns = "Summon", ChronosShadowSummon = "Summon",
+	ChronosRush = "Rush", ChronosRushCombo = "", ChronosRushSwingCombo = "", ChronosRushKnockback = "", ChronosRushRipple = "",
+	ChronosRushComboStart = "Rush", ChronosRushComboMiddle = "Rush", ChronosRushComboEnd = "Rush",
+	ChronosSwing = "Swing", ChronosSwingCombo = "", ChronosSwingRushCombo = "", ChronosTelescopeSwing = "Long swing",
+	ChronosTelescopeSwingRightRipples = "", ChronosDownStrike = "Slam", ChronosGrind = "Scythe grind",
+	ChronosScytheThrow = "Scythe throw", ChronosScytheThrowDouble = "", ChronosDash = "Dash", ChronosDashRadial = "",
+	ChronosCrossRifts = "Rifts", ChronosClockwise = "Clock hands", ChronosClockFace = "Clock hands", ChronosCastOrbit = "Orbs",
+	ChronosRadial = "Time blast", ChronosRadialIn = "Closing rings", ChronosRadial2 = "Deadly circle", ChronosRadial2QuickClock = "Clock hands",
+	ChronosRadial3 = "Find the safe circle", ChronosRadial3Bubbles = "", ChronosUltimate = "Ultimate",
+	-- Polyphemus
+	PolyphemusStomp = "Stomp", PolyphemusStompWave = "", PolyphemusStompKickCombo = "", PolyphemusLeap = "Leap", PolyphemusLeapKnockback = "",
+	PolyphemusMegaLeap = "Big leap", PolyphemusBoulderThrow = "Boulder", PolyphemusSlam = "Slam", PolyphemusSearch = "",
+	PolyphemusGrab = "Grab", PolyphemusPlayerGrab = "Grab", PolyphemusMarch = "March", PolyphemusMarchKnockback = "", PolyphemusMarchRadial = "",
+	PolyphemusKick = "Kick", PolyphemusSwipe = "Swipe",
+	-- Eris
+	ErisSnipe = "Sniper shot", ErisSpray = "Spray", ErisSpreadFire = "Spread shot", ErisReload = "Reloading", ErisGrenade = "Grenade",
+	ErisDash = "Dash", ErisSummon = "Summon", ErisSummonSelector = "", ErisEMSummon = "Summon", ErisEMSummonSelector = "",
+	ErisBombardment = "Bombs", ErisWindBuffet = "Wind", ErisLaser = "Laser", ErisRelocateStrike = "Dive", ErisBackDashLucifer = "Grenade",
+	-- Prometheus, Aetos and Heracles
+	PrometheusSlam = "Slam", PrometheusKick = "Kick", PrometheusFlurry = "Flurry", PrometheusUppercut = "Uppercut",
+	PrometheusCastCircle = "Fire from above", PrometheusCastLine = "Fire line", PrometheusMemory = "", PrometheusMemory_P2_Intro = "Foresight",
+	PrometheusMemory_P3_Intro = "Foresight", PrometheusSummon = "Summon", PrometheusSummonSelector = "", PrometheusCombo_Spiral = "Spiral",
+	EagleDive = "Eagle dive", EagleRush = "Eagle rush", EagleRoll = "Eagle fireballs", EagleFlyUpWhirlwind = "Whirlwind", EagleCombo_Spiral = "Spiral",
+	HeraclesEMMeleeArc = "Heracles, swing", HeraclesEMLeap = "Heracles, leap", HeraclesEMLeapSpinCombo = "", HeraclesEMSpin = "Heracles, spin",
+	-- Typhon
+	TyphonHeadRam = "Ram", TyphonHeadTongue = "Tongue", TyphonHeadTongueSlam = "Tongue slam", TyphonHeadAddSummon = "Summon",
+	TyphonHeadCastSummon = "Summon", TyphonHeadTimeElementalSpawns = "Summon", TyphonHeadGust = "Gust", TyphonHeadCenterEye = "Eye beam",
+	TyphonHeadVolley = "Volley", TyphonHeadSkyfall = "Falling blasts", TyphonHeadTimeBubbles = "Time bubbles", TyphonHeadRoar = "Roar",
+	TyphonHeadVacuum = "Pull", TyphonHeadStunned = "Stunned", TyphonArmSlam = "Arm slam", TyphonArmFlick = "Flick", TyphonArmCast = "Shots",
+	TyphonEyeCannon = "Cannon", TyphonEyeSkyCast = "Falling blasts", TyphonEyeSpawnEyeball = "Summon", TyphonTailMine = "Mines",
+	TyphonDrill = "Drill", TyphonImpale = "Impale", TyphonRampage = "Rampage", TyphonCannon = "Cannon",
+	-- Zagreus
+	ZagreusDash = "Dash", ZagreusDashSpread = "", ZagreusDashRetreat = "", ZagreusSpearDashStrikeHit = "Dash strike", ZagreusSpearStab = "Stab",
+	ZagreusSpearStabCombo = "", ZagreusSpearSpin = "Spin", ZagreusCast = "Cast", ZagreusCastCombo = "",
+	-- Mini-bosses
+	CrawlerRush = "Rush", CrawlerMinibossSummon = "Summon", CrawlerMinibossSlam = "Slam",
+	TreantMelee = "Swipe", TreantRangedRoots = "Roots", TreantRangedSpray = "Spray", TreantTailSwipe = "Root swipe",
+	StalkerEviscerate = "Slash", StalkerBurrow = "Burrow", StalkerUnburrow = "Coming up",
+	WaterUnitSpit = "Spit", WaterUnitLob = "Lob", WaterUnitDive = "Dive", WaterUnitSwipe = "Swipe", OctofishSpin = "Spin", OctofishInk = "Ink",
+	VampireCast = "Cast", VampireSwipe = "Swipe", VampireUppercut = "Uppercut", VampireSweep = "Sweep", VampireComboSwing = "Swing",
+	LamiaShockwave = "Shockwave", LamiaSkyCast = "Falling blasts", LamiaMiasma = "Poison",
+	SatyrCrossbowShieldedBolt = "Bolt", SatyrCrossbowShieldRush = "Shield rush", SatyrCrossbowFadeBolt = "Homing bolt",
+	SatyrRatCatcherSummon = "Summon", SatyrRatCatcherCast = "Homing shot", SatyrRatCatcherMelee = "Slam", SatyrRatCatcherSpell = "Knockback",
+	BoarPound = "Pound", BoarBackKick = "Kick", BoarRush = "Rush", BoarRushRam = "", BoarRushRadial = "", BoarWallSlam = "",
+	CharybdisTentacleSlap = "Slap", CharybdisTentacleSpike = "Spike", CharybdisTentacleWhip = "Whip", CharybdisSpit = "Spit",
+	CaptainPistol = "Pistol", CaptainReload = "Reloading", CaptainSword = "Sword",
+	GoldElementalBeam = "Beam", GoldElementalGround = "Ground blast", GoldElementalSky = "Falling blasts",
+	TalosShieldThrow = "Shield throw", TalosMagnet = "Pull", TalosPunch = "Punch", TalosSpin = "Spin", TalosSprint = "Charge", TalosSprintKnockback = "",
+	DragonBreath = "Fire breath", DragonGlide = "Glide", DragonWhirl = "Whirl", DragonTailWhip = "Tail whip",
+	BruteMelee = "Swing", BruteHeadbutt = "Headbutt", BruteCharge = "Charge", BruteChargeRadial = "", BruteSlam = "Slam",
+}

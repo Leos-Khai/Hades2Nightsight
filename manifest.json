@@ -1,0 +1,15 @@
+{
+  "namespace": "Leos_Khai",
+  "name": "Nightsight",
+  "description": "Reads the settings and other engine menus, and adds attack warning sounds, enemy sonar and room browsing for blind players.",
+  "version_number": "0.1.0",
+  "dependencies": [
+    "Hell2Modding-Hell2Modding-1.0.125",
+    "LuaENVY-ENVY-1.2.1",
+    "SGG_Modding-Chalk-2.1.2",
+    "SGG_Modding-ReLoad-1.0.3",
+    "SGG_Modding-ModUtil-4.0.1"
+  ],
+  "website_url": "https://github.com/Leos-Khai/Hades2Nightsight",
+  "FullName": "Leos_Khai-Nightsight"
+}
