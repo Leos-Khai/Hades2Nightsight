@@ -1,40 +1,57 @@
 name: Release
-run-name: ${{ format('{0} {1}', inputs.is-dry-run && 'Dry-run' || 'Release', inputs.tag) }}
+run-name: >-
+  ${{ github.event_name == 'release' && format('Publish {0}', github.event.release.tag_name) ||
+      format('{0} {1}', inputs.is-dry-run && 'Dry-run' || 'Release', inputs.tag) }}
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag / Version number"
+        description: "Version number (Major.Minor.Patch, e.g. 0.1.0)"
         required: true
-      image-folder-name:
-        description: "Image folder name (for replacing image paths embedded in the README)"
-        required: false
-        default: "images"
       is-dry-run:
-        description: "Dry-run (do not publish, only test build)"
+        description: "Dry-run (test build only, do not publish or tag)"
         type: boolean
+        default: false
 
 permissions:
-  contents: write # required for pushing to the repository and creating releases
+  contents: write
 
 env:
   changelog: CHANGELOG.md
   thunderstore-config: thunderstore.toml
+  manifest-file: manifest.json
   build-dir: build
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   release:
-    name: ${{ format('{0} {1}', inputs.is-dry-run && 'Dry-run' || 'Release', inputs.tag) }}
+    name: >-
+      ${{ github.event_name == 'release' && format('Publish {0}', github.event.release.tag_name) ||
+          format('{0} {1}', inputs.is-dry-run && 'Dry-run' || 'Release', inputs.tag) }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check input tag format
+      - name: Resolve and validate version
+        id: version
         run: |
-          if ! echo "${{ inputs.tag }}" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error title=Invalid package version number::Version numbers must follow the Major.Minor.Patch format (e.g. 1.45.320)."
+          if [ "${{ github.event_name }}" = "release" ]; then
+            RAW_TAG="${{ github.event.release.tag_name }}"
+            VERSION="${RAW_TAG#v}"
+            IS_DRY_RUN="false"
+          else
+            RAW_TAG="${{ inputs.tag }}"
+            VERSION="${RAW_TAG#v}"
+            IS_DRY_RUN="${{ inputs.is-dry-run }}"
+          fi
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error title=Invalid package version number::Version '$VERSION' must follow Major.Minor.Patch (e.g. 0.1.0 or v0.1.0)."
             exit 1
           fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "raw_tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          echo "is_dry_run=$IS_DRY_RUN" >> "$GITHUB_OUTPUT"
 
       - name: Checkout files
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -42,18 +59,16 @@ jobs:
           lfs: true
 
       - name: Rotate unreleased section in changelog
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         uses: baynezy/ChangeLogger.Action@6e3ad430f08e13698bb01027a13ba4349b0143cc
         with:
-          tag: ${{ inputs.tag }}
+          tag: ${{ steps.version.outputs.version }}
           log-path: ${{ env.changelog }}
 
-      - name: Rotate version in Thunderstore CLI config
+      - name: Set version in thunderstore.toml and manifest.json
         run: |
-          sed -i 's/versionNumber = ".*"/versionNumber = "${{ inputs.tag }}"/' ${{ env.thunderstore-config }}
-
-      - name: Replace relative image paths with absolute paths in README
-        run: |
-          sed -i 's#](\(\./\)\?${{ inputs.image-folder-name }}/#](https://github.com/${{ github.event.repository.owner.login }}/${{ github.event.repository.name }}/raw/${{ github.event.repository.default_branch }}/${{ inputs.image-folder-name }}/#g' README.md
+          sed -i 's/versionNumber = ".*"/versionNumber = "${{ steps.version.outputs.version }}"/' ${{ env.thunderstore-config }}
+          sed -i 's/"version_number": ".*"/"version_number": "${{ steps.version.outputs.version }}"/' ${{ env.manifest-file }}
 
       - name: Install Thunderstore CLI
         run: dotnet tool install -g tcli
@@ -61,7 +76,7 @@ jobs:
       - name: Build package
         run: |
           tcli build
-          ARTIFACT_NAME=$(find "${{ env.build-dir }}" -type f -printf "%f\n")
+          ARTIFACT_NAME=$(find "${{ env.build-dir }}" -maxdepth 1 -type f -name '*.zip' -printf "%f\n" | head -n 1)
           echo "artifact-name=${ARTIFACT_NAME}" >> "$GITHUB_ENV"
           echo "artifact-path=${{ env.build-dir }}/${ARTIFACT_NAME}" >> "$GITHUB_ENV"
 
@@ -72,31 +87,47 @@ jobs:
           path: ${{ env.artifact-path }}
           retention-days: 1
 
-      - name: Publish package
-        if: ${{ !inputs.is-dry-run }}
+      - name: Publish package to Thunderstore
+        if: ${{ steps.version.outputs.is_dry_run != 'true' }}
         env:
           TCLI_AUTH_TOKEN: ${{ secrets.TCLI_AUTH_TOKEN }}
-        run: tcli publish --file ${{ env.artifact-path }}
+        run: |
+          if [ -z "$TCLI_AUTH_TOKEN" ]; then
+            echo "::error title=Missing TCLI_AUTH_TOKEN::Add your Thunderstore Service Account API token as a repository secret named TCLI_AUTH_TOKEN."
+            exit 1
+          fi
+          tcli publish --file "${{ env.artifact-path }}"
 
       - name: Tag and push to repository
-        if: ${{ !inputs.is-dry-run }}
+        if: ${{ github.event_name == 'workflow_dispatch' && steps.version.outputs.is_dry_run != 'true' }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ${{ env.changelog }} ${{ env.thunderstore-config }}
-          git commit --message "Release ${{ inputs.tag }}"
-          git tag ${{ inputs.tag }} --annotate --message "Release ${{ inputs.tag }}"
+          git add ${{ env.changelog }} ${{ env.thunderstore-config }} ${{ env.manifest-file }}
+          git commit --message "Release ${{ steps.version.outputs.version }}"
+          git tag "${{ steps.version.outputs.version }}" --annotate --message "Release ${{ steps.version.outputs.version }}"
           git push origin HEAD:${{ github.ref_name }} --tags
 
-      - name: Create release and upload artifact
-        if: ${{ !inputs.is-dry-run }}
+      - name: Create GitHub release and upload package
+        if: ${{ github.event_name == 'workflow_dispatch' && steps.version.outputs.is_dry_run != 'true' }}
         run: |
           gh release create \
-            '${{ inputs.tag }}' \
+            '${{ steps.version.outputs.version }}' \
             '${{ env.artifact-path }}' \
-            --title '${{ inputs.tag }}' \
+            --title '${{ steps.version.outputs.version }}' \
             --repo '${{ github.repository }}' \
             --target '${{ github.ref_name }}' \
             --verify-tag
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Attach package to existing GitHub release
+        if: ${{ github.event_name == 'release' }}
+        run: |
+          gh release upload \
+            '${{ steps.version.outputs.raw_tag }}' \
+            '${{ env.artifact-path }}' \
+            --clobber \
+            --repo '${{ github.repository }}'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

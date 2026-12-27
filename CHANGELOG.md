@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## [Unreleased]
 
 - Reads the title screen, settings, key bindings, save slots, pause menu and dialogs, including sliders, dropdowns, on/off options and controller buttons.
 - Reads every in-game menu: name, price, details panel, and state such as equipped, locked or purchased.
